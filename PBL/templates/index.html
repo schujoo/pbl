@@ -1,0 +1,80 @@
+<style>
+    body { font-family: 'Hiragino Kaku Gothic ProN', sans-serif; background-color: #f8f9fa; margin: 0; color: #333; }
+    header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .user-info { font-size: 14px; color: #666; }
+    .logout-btn { color: #e74c3c; text-decoration: none; margin-left: 10px; border: 1px solid #e74c3c; padding: 5px 12px; border-radius: 20px; }
+    
+    .search-section { padding: 60px 20px; background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=80'); background-size: cover; background-position: center; color: white; text-align: center; }
+    .search-section h1 { margin-bottom: 30px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+    .search-form { background: rgba(255,255,255,0.95); padding: 30px; border-radius: 15px; display: inline-block; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+    
+    select { padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin: 0 10px; width: 180px; font-size: 16px; }
+    .btn-search { background: #23a6d5; color: white; border: none; padding: 12px 30px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    
+    .result-card { margin: -40px auto 40px; background: white; width: 90%; max-width: 1000px; padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); position: relative; z-index: 10; }
+    .section-title { border-left: 6px solid #23a6d5; padding-left: 15px; margin: 30px 0 15px; color: #2c3e50; }
+</style>
+
+<header>
+    <div style="font-weight: bold; color: #23a6d5; font-size: 20px;">✈️ Travel Search</div>
+    <div class="user-info">
+        {{ email }} さんログイン中 | <a href="/login" class="logout-btn">ログアウト</a>
+    </div>
+</header>
+
+<div class="search-section">
+    <h1>次の旅先を見つけよう</h1>
+    <div class="search-form">
+        <form action="/search" method="POST">
+            <select name="prefecture" required>
+                <option value="" disabled selected>どこへ行く？</option>
+                <option value="北海道">北海道</option>
+                <option value="東京都">東京都</option>
+                <option value="京都府">京都府</option>
+                <option value="大阪府">大阪府</option>
+                <option value="福岡県">福岡県</option>
+            </select>
+
+            <select name="category" required>
+                <option value="" disabled selected>何をする？</option>
+                <option value="グルメ">グルメを堪能</option>
+                <option value="アウトドア">アクティブに</option>
+                <option value="ゆっくり">のんびり過ごす</option>
+            </select>
+            
+            <button type="submit" class="btn-search">検索する</button>
+        </form>
+    </div>
+</div>
+
+{% if plan %}
+<div class="result-card">
+    <h2 style="text-align: center; color: #333; font-size: 28px;">📍 {{ prefecture }}：{{ category }}</h2>
+    
+    <div style="display: flex; gap: 40px; flex-wrap: wrap; margin-top: 30px;">
+        <div style="flex: 1.4; min-width: 300px;">
+            <h4 class="section-title">🕒 スケジュール</h4>
+            <p style="white-space: pre-wrap; line-height: 2; font-size: 17px; background: #f9f9f9; padding: 20px; border-radius: 10px;">{{ plan }}</p>
+
+            {% if map_url %}
+            <h4 class="section-title">🗺️ 周辺地図</h4>
+            <iframe src="{{ map_url }}" width="100%" height="400" style="border:0; border-radius: 15px;" allowfullscreen="" loading="lazy"></iframe>
+            {% endif %}
+        </div>
+
+        <div style="flex: 1; min-width: 300px;">
+            {% if image_url %}
+            <div style="position: sticky; top: 20px;">
+                <h4 class="section-title">📸 イメージ写真</h4>
+                <img src="{{ url_for('static', filename=image_url.split('/')[-1]) }}" 
+                     style="width: 100%; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.15);">
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 50px;">
+        <a href="/home" style="text-decoration: none; color: #666; border-bottom: 1px solid #ccc;">← 別の条件で検索する</a>
+    </div>
+</div>
+{% endif %}
